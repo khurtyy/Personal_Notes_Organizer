@@ -1,0 +1,27 @@
+databases:
+  - name: personal-notes-db
+    plan: free
+
+services:
+  - type: web
+    name: personal-notes-organizer
+    runtime: python
+    buildCommand: python -m pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate
+    startCommand: gunicorn config.wsgi:application
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_SECURE_COOKIES
+        value: "true"
+      - key: DJANGO_SSL_REDIRECT
+        value: "true"
+      - key: DJANGO_SECURE_HSTS_SECONDS
+        value: "31536000"
+      - key: RENDER
+        value: "true"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: personal-notes-db
+          property: connectionString

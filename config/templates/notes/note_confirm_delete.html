@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Note | Personal Notes Organizer{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="card confirmation-card shadow-sm border-danger mx-auto">
+            <div class="card-body p-4 p-lg-5 text-center">
+                <div class="confirm-icon mx-auto mb-3"><i class="bi bi-trash3"></i></div>
+                <h1 class="h3 mb-3">Delete this note?</h1>
+                <p class="mb-1">You are about to delete <strong>{{ note.title }}</strong>.</p>
+                <p class="text-muted mb-4">This action cannot be undone.</p>
+                <form method="post" class="d-flex justify-content-center flex-wrap gap-2">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger"><i class="bi bi-trash me-1"></i>Yes, Delete</button>
+                    <a href="{% url 'note_detail' note.pk %}" class="btn btn-outline-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

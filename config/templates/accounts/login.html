@@ -1,0 +1,62 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Login | Personal Notes Organizer{% endblock %}
+
+{% block content %}
+<section class="auth-section py-5">
+    <div class="container">
+        <div class="row justify-content-center align-items-center min-vh-75">
+            <div class="col-sm-10 col-md-7 col-lg-5 col-xl-4">
+                <div class="card auth-card shadow-sm">
+                    <div class="card-body p-4 p-sm-5">
+                        <div class="text-center mb-4">
+                            <div class="auth-icon mx-auto mb-3">
+                                <i class="bi bi-person-circle"></i>
+                            </div>
+                            <h1 class="h3 mb-2">Welcome back</h1>
+                            <p class="text-muted mb-0">Sign in to organize your notes</p>
+                        </div>
+
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+                            {% if request.GET.next %}
+                                <input type="hidden" name="next" value="{{ request.GET.next }}">
+                            {% endif %}
+
+                            {% if form.non_field_errors %}
+                                <div class="alert alert-danger" role="alert">
+                                    {% for error in form.non_field_errors %}
+                                        <div>{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+
+                            {% for field in form %}
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold" for="{{ field.id_for_label }}">
+                                        {{ field.label }}
+                                    </label>
+                                    {{ field }}
+                                    {% for error in field.errors %}
+                                        <div class="text-danger small mt-1">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% endfor %}
+
+                            <button type="submit" class="btn btn-primary w-100 py-2">
+                                <i class="bi bi-box-arrow-in-right me-1"></i>Login
+                            </button>
+                        </form>
+
+                        <p class="text-center text-muted mt-4 mb-0">
+                            Don't have an account?
+                            <a class="fw-semibold text-decoration-none" href="{% url 'register' %}">Create one</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

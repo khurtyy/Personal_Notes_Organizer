@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ note.title }} | Personal Notes Organizer{% endblock %}
+
+{% block content %}
+<section class="py-4 py-lg-5">
+    <div class="container">
+        <div class="card detail-card shadow-sm mx-auto">
+            <div class="card-body p-4 p-lg-5">
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start gap-3 mb-4">
+                    <div>
+                        {% if note.is_pinned %}
+                            <span class="badge text-bg-warning mb-2"><i class="bi bi-pin-angle-fill me-1"></i>Pinned</span>
+                        {% endif %}
+                        {% if note.category %}
+                            <span class="badge category-badge mb-2"><i class="bi bi-tag me-1"></i>{{ note.category.name }}</span>
+                        {% endif %}
+                        <h1 class="h2 mb-2">{{ note.title }}</h1>
+                        <small class="text-muted">Updated {{ note.updated_at|date:"M d, Y · g:i A" }}</small>
+                    </div>
+                </div>
+
+                <div class="note-content mb-5">{{ note.content }}</div>
+
+                <div class="d-flex flex-wrap gap-2 border-top pt-4">
+                    <a href="{% url 'note_list' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>Back
+                    </a>
+                    <a href="{% url 'note_edit' note.pk %}" class="btn btn-primary">
+                        <i class="bi bi-pencil me-1"></i>Edit
+                    </a>
+                    <form method="post" action="{% url 'note_toggle_pin' note.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn {% if note.is_pinned %}btn-warning{% else %}btn-outline-warning{% endif %}">
+                            <i class="bi {% if note.is_pinned %}bi-pin-angle-fill{% else %}bi-pin-angle{% endif %} me-1"></i>
+                            {% if note.is_pinned %}Unpin{% else %}Pin{% endif %}
+                        </button>
+                    </form>
+                    <a href="{% url 'note_delete' note.pk %}" class="btn btn-outline-danger ms-sm-auto">
+                        <i class="bi bi-trash me-1"></i>Delete
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+
+{% block title %}My Notes | Personal Notes Organizer{% endblock %}
+
+{% block content %}
+<section class="dashboard-section py-4 py-lg-5">
+    <div class="container">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+            <div>
+                <p class="text-uppercase text-primary fw-bold small mb-1">Knowledge library</p>
+                <h1 class="h2 mb-1">My Notes</h1>
+                <p class="text-muted mb-0">{{ total_count }} note{{ total_count|pluralize }} found</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'category_list' %}" class="btn btn-outline-primary">
+                    <i class="bi bi-tags me-1"></i>Categories
+                </a>
+                <a href="{% url 'note_create' %}" class="btn btn-primary">
+                    <i class="bi bi-plus-lg me-1"></i>Create Note
+                </a>
+            </div>
+        </div>
+
+        <div class="card search-card shadow-sm mb-4">
+            <div class="card-body">
+                <form method="get" class="row g-2 align-items-end">
+                    <div class="col-lg-5">
+                        <label for="note-search" class="form-label fw-semibold">Search</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                            <input id="note-search" type="search" name="q" value="{{ query }}" class="form-control" placeholder="Search titles or content">
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <label for="category-filter" class="form-label fw-semibold">Category</label>
+                        <select id="category-filter" name="category" class="form-select">
+                            <option value="">All categories</option>
+                            {% for category in categories %}
+                                <option value="{{ category.pk }}" {% if category_id == category.pk|stringformat:"s" %}selected{% endif %}>
+                                    {{ category.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-lg-3 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary flex-grow-1">
+                            <i class="bi bi-funnel me-1"></i>Apply
+                        </button>
+                        <a href="{% url 'note_list' %}" class="btn btn-outline-secondary" aria-label="Clear filters">
+                            <i class="bi bi-x-lg"></i>
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {% if notes %}
+            <div class="row g-3 g-lg-4">
+                {% for note in notes %}
+                    <div class="col-md-6 col-xl-4">
+                        <article class="card note-card h-100 shadow-sm {% if note.is_pinned %}note-card-pinned{% endif %}">
+                            <div class="card-body d-flex flex-column p-4">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                                    {% if note.category %}
+                                        <span class="badge category-badge">
+                                            <i class="bi bi-tag me-1"></i>{{ note.category.name }}
+                                        </span>
+                                    {% else %}
+                                        <span class="badge text-bg-light text-muted">Uncategorized</span>
+                                    {% endif %}
+
+                                    {% if note.is_pinned %}
+                                        <span class="pin-indicator" title="Pinned">
+                                            <i class="bi bi-pin-angle-fill"></i>
+                                        </span>
+                                    {% endif %}
+                                </div>
+
+                                <h2 class="h5 card-title mb-2">
+                                    <a class="text-decoration-none stretched-link" href="{% url 'note_detail' note.pk %}">
+                                        {{ note.title }}
+                                    </a>
+                                </h2>
+                                <p class="card-text text-muted note-preview flex-grow-1">
+                                    {{ note.content|truncatewords:28 }}
+                                </p>
+
+                                <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                                    <small class="text-muted">
+                                        <i class="bi bi-clock me-1"></i>{{ note.updated_at|date:"M d, Y" }}
+                                    </small>
+                                    <span class="text-primary small fw-semibold">Open <i class="bi bi-arrow-right"></i></span>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card empty-state text-center border-0 shadow-sm">
+                <div class="card-body py-5 px-3">
+                    <i class="bi bi-journal-plus empty-state-icon"></i>
+                    <h2 class="h4 mt-3">No notes found</h2>
+                    <p class="text-muted mb-4">
+                        {% if query or category_id %}
+                            Try clearing your search or category filter.
+                        {% else %}
+                            Create your first note to start building your knowledge library.
+                        {% endif %}
+                    </p>
+                    {% if query or category_id %}
+                        <a href="{% url 'note_list' %}" class="btn btn-outline-primary">Clear Filters</a>
+                    {% else %}
+                        <a href="{% url 'note_create' %}" class="btn btn-primary">Create Your First Note</a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+
+        {% if page_obj.has_other_pages %}
+            <nav class="mt-4" aria-label="Notes pagination">
+                <ul class="pagination justify-content-center flex-wrap">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}{% if category_id %}&amp;category={{ category_id|urlencode }}{% endif %}">
+                                <i class="bi bi-chevron-left me-1"></i>Previous
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link"><i class="bi bi-chevron-left me-1"></i>Previous</span>
+                        </li>
+                    {% endif %}
+
+                    {% for page_number in paginator.get_elided_page_range %}
+                        {% if page_number == paginator.ELLIPSIS %}
+                            <li class="page-item disabled"><span class="page-link">{{ page_number }}</span></li>
+                        {% elif page_number == page_obj.number %}
+                            <li class="page-item active" aria-current="page">
+                                <span class="page-link">{{ page_number }}</span>
+                            </li>
+                        {% else %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_number }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}{% if category_id %}&amp;category={{ category_id|urlencode }}{% endif %}">
+                                    {{ page_number }}
+                                </a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}{% if category_id %}&amp;category={{ category_id|urlencode }}{% endif %}">
+                                Next<i class="bi bi-chevron-right ms-1"></i>
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">Next<i class="bi bi-chevron-right ms-1"></i></span>
+                        </li>
+                    {% endif %}
+                </ul>
+                <p class="text-center text-muted small mb-0">
+                    Page {{ page_obj.number }} of {{ paginator.num_pages }}
+                </p>
+            </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
